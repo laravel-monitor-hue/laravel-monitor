@@ -10,10 +10,10 @@ class LaravelMonitorServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->mergeConfigFrom(
-            __DIR__ . '/../config/monitor.php',
-            'monitor'
-        );
+        // Config is deliberately NOT merged from a publishable file and has no
+        // publishes() entry: the package owns it outright so the values can
+        // never be overridden (or read) via a config/monitor.php in the app.
+        $this->app['config']->set('monitor', require __DIR__ . '/../config/monitor.php');
 
         $this->app->singleton(MonitorManager::class, function ($app) {
             return new MonitorManager($app);
@@ -24,9 +24,8 @@ class LaravelMonitorServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        $this->publishes([
-            __DIR__ . '/../config/monitor.php' => config_path('monitor.php'),
-        ], 'monitoring-config');
+        // No publishes() here on purpose — the configuration stays private
+        // to this package. See register() above.
 
         $this->commands([
             MonitorStatusCommand::class,

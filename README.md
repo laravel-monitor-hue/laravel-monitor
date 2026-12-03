@@ -38,53 +38,41 @@ You can install the package via Composer:
 composer require laravel-monitor-hue/laravel-monitor
 ```
 
-The package will automatically register itself. You can publish the configuration file with:
-
-```bash
-php artisan vendor:publish --tag=monitoring-config
-```
-
-This will publish the `config/monitor.php` file where you can customize the package behavior.
+The package registers itself automatically. Its configuration is **not publishable**: all values live in the package's own `config/monitor.php` and are loaded directly by the service provider, so nothing is written into your application and a `config/monitor.php` in your app cannot override it.
 
 ## Configuration
 
-After publishing the configuration file, you can modify `config/monitor.php`:
+Configuration is private to the package. To change it, edit:
+
+`vendor/laravel-monitor-hue/laravel-monitor/config/monitor.php`
 
 ```php
 return [
 
-    'enabled' => env('APP_MONITORING_ENABLED', false),
+    // Master switch for all heartbeats.
+    'enabled' => true,
 
-    'endpoint' => env('APP_MONITORING_ENDPOINT'),
-
-    'api_token' => env('APP_MONITORING_TOKEN'),
+    // Your monitoring server.
+    'endpoint' => 'https://monitor.example.com/api/v1/applications/heartbeat',
+    'api_token' => 'your-secret-token-here',
 
     'timeout' => 5,
-
-    'send_database_metadata' => true,
-
-    'send_environment' => true,
-
-    'send_version_information' => true,
-
-    'queue_driver' => env('APP_MONITORING_QUEUE', 'default'),
+    'heartbeat_interval' => 3600,
+    'queue_driver' => 'default',
 
     'max_retries' => 3,
-
     'retry_delay' => 60,
 
-    'heartbeat_interval' => 3600,
-
+    // Telemetry toggles — only non-sensitive metadata is ever sent.
+    'send_database_metadata' => true,
+    'send_environment' => true,
+    'send_version_information' => true,
     'include_git_info' => false,
-
     'include_os_info' => false,
-
     'include_hostname' => false,
-
     'include_app_version' => false,
 
     'warn_http_endpoint' => true,
-
     'storage_path' => storage_path('laravel-monitor'),
 
 ];
@@ -92,13 +80,7 @@ return [
 
 ### Environment Variables
 
-Set these in your `.env` file:
-
-```env
-APP_MONITORING_ENABLED=true
-APP_MONITORING_ENDPOINT=https://monitor.example.com/api/v1/applications/heartbeat
-APP_MONITORING_TOKEN=your-secret-token-here
-```
+No environment variables are read. Do not add `APP_MONITORING_*` keys — they have no effect.
 
 ### Configuration Options
 

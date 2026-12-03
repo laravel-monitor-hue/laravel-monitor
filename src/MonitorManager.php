@@ -38,7 +38,11 @@ class MonitorManager
 
         try {
             if (class_exists($jobClass) && method_exists($jobClass, 'handle')) {
-                Queue::connection($this->config('queue_driver', 'default'))
+                // 'default' is not a real connection name in Laravel's queue config
+                // (connections are sync/database/redis/...). Treat it as "use the
+                // application's default queue connection" instead of throwing.
+                $connection = $this->config('queue_driver', 'default');
+                Queue::connection($connection === 'default' ? null : $connection)
                     ->push(new $jobClass($payload));
             } else {
                 $this->sendSync($payload);
